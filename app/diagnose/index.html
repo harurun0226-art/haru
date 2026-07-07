@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>財務診断 — AI財務診断（無料・登録不要）</title>
+<meta name="description" content="法人の決算書（CSV/Excel）をアップロードすると、ブラウザ内で財務状態と経営課題を診断します。データは外部に送信されません。">
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+
+<header class="site-header no-print">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="ai">AI</span>財務診断</a>
+    <span class="header-note">全処理ブラウザ内・外部送信なし</span>
+  </div>
+</header>
+
+<main class="app-main">
+<div class="wrap">
+
+  <!-- ============ アップロード画面 ============ -->
+  <div class="view" id="view-upload">
+    <h1 class="view-title">決算書データをアップロード</h1>
+    <p style="font-size:13.5px;color:var(--ink2);margin:0 0 18px;">
+      対象：<b>法人の決算書（損益計算書・貸借対照表）</b>。キャッシュフロー計算書は任意です（なければCF分析のみ非表示になります）。
+    </p>
+
+    <div class="dropzone" id="dropzone">
+      <p class="dz-title">CSV / Excel ファイルをここにドラッグ＆ドロップ</p>
+      <label class="btn primary" for="file-input">ファイルを選択</label>
+      <input type="file" id="file-input" accept=".csv,text/csv,.xlsx,.xls" hidden>
+      <div class="unit-row">
+        <label for="unit-select">ファイル内の金額単位：</label>
+        <select id="unit-select">
+          <option value="yen" selected>円</option>
+          <option value="thousand">千円</option>
+          <option value="million">百万円</option>
+        </select>
+        <span style="font-size:11.5px;color:var(--muted)">※決算書の表頭「（単位：千円）」等をご確認ください</span>
+      </div>
+      <p class="format-note">
+        対応形式：CSV（列＝科目・区分・金額〔・年度〕）／Excel（.xlsx / .xls・1枚目のシート）。<br>
+        年度列があれば複数期の推移・成長率も分析します。科目名は一般的な決算書の表記（売上高・流動資産合計 等）に対応。
+      </p>
+      <p class="upload-status" id="upload-status"></p>
+    </div>
+
+    <div class="privacy-note">
+      <span class="mark">🔒</span>
+      <span><b>データの扱い：</b>本サービス（MVP版）は、アップロードされたファイル・決算数値をすべて<b>お使いのブラウザ内で処理し、外部のサーバーやAIサービスへ一切送信しません</b>。ページを閉じるとデータは破棄されます。（将来、外部AI・OCRサービスを導入する場合は、その旨をこの表示で事前にお知らせします。）</span>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2><span class="tag">SAMPLE</span>サンプルデータで試す</h2>
+      <p class="desc">手元にデータがなくても、サンプルで診断結果をご覧いただけます。</p>
+      <div class="btn-row sample-row">
+        <button class="btn" data-sample="normal">正常な3期分（PL/BS/CF）</button>
+        <button class="btn" data-sample="deficit">赤字企業</button>
+        <button class="btn" data-sample="insolvency">債務超過</button>
+        <button class="btn" data-sample="zerosales">売上ゼロ</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2><span class="tag">BETA</span>決算書PDF・写真から読み取り（デモ版）／手入力</h2>
+      <p class="desc">読み取り結果は<b>確認・修正画面</b>で内容をチェックしてから診断します。読み取り値をそのまま確定することはありません。</p>
+      <div class="btn-row sample-row">
+        <label class="btn" for="read-input">PDF / 画像を選択（デモ読み取り）</label>
+        <input type="file" id="read-input" accept=".pdf,image/png,image/jpeg,image/gif,image/webp,image/bmp" hidden>
+        <button class="btn" id="btn-manual">手入力で作成（テンプレート）</button>
+      </div>
+      <p class="format-note">
+        ※ <b>デモ版のご注意：</b>本物のOCR（文字認識）は未実装です。PDF/画像を選ぶと<b>読み取り結果のサンプル例</b>が確認画面に表示されます。
+        実ファイルの内容は解析されず、外部にも送信されません（画像はプレビュー表示のみ）。
+      </p>
+      <p class="upload-status" id="read-status"></p>
+    </div>
+  </div>
+
+  <!-- ============ 読み取り確認・修正画面（Phase 3） ============ -->
+  <div class="view" id="view-confirm" hidden>
+    <h1 class="view-title">読み取り結果の確認・修正</h1>
+    <div class="alert warn" id="confirm-demo-banner" hidden>
+      🔍 <b>デモ読み取り：</b>これは読み取り結果の<b>サンプル例</b>です（本物のOCRは未実装のため、実ファイルの内容は解析されていません）。確認・修正画面の操作をお試しいただけます。
+    </div>
+    <p style="font-size:13px;color:var(--ink2);margin:10px 0 14px;">
+      読み取り結果は<b>確定値ではありません</b>。金額・科目名・年度を元の決算書と突き合わせ、誤りがあれば修正のうえ「分析へ進む」を押してください。
+      信頼度が低い項目（<span class="conf-badge low">要確認</span>）は特にご確認ください。
+    </p>
+
+    <div class="confirm-layout">
+      <aside class="confirm-side">
+        <div class="card" style="padding:14px 16px;">
+          <p style="font-size:11.5px;color:var(--ink2);font-weight:700;margin:0 0 8px;">元ファイル</p>
+          <div id="confirm-preview" class="preview-box"></div>
+          <p style="font-size:12px;color:var(--ink2);margin:8px 0 0;word-break:break-all;" id="confirm-filename"></p>
+        </div>
+        <div class="card" style="padding:14px 16px;margin-top:12px;">
+          <p style="font-size:11.5px;color:var(--ink2);font-weight:700;margin:0 0 8px;">金額単位（表単位で一括換算）</p>
+          <select id="confirm-unit" class="unit-select-wide">
+            <option value="yen">円</option>
+            <option value="thousand">千円</option>
+            <option value="million">百万円</option>
+          </select>
+          <p style="font-size:11px;color:var(--muted);margin:8px 0 0;">決算書の表頭（例：「単位：千円」）を必ずご確認ください。全科目に一括で適用されます。</p>
+        </div>
+      </aside>
+
+      <div class="confirm-main">
+        <div id="confirm-checks" class="stack" style="gap:8px;"></div>
+
+        <div class="card" style="margin-top:12px;padding:16px 18px;">
+          <div class="table-scroll">
+            <table class="data confirm-table">
+              <thead><tr>
+                <th style="min-width:180px;">科目名</th><th style="width:70px;">年度</th>
+                <th style="width:130px;" class="num">金額</th><th style="width:110px;">推定分類</th>
+                <th style="width:86px;">信頼度</th><th style="width:64px;"></th>
+              </tr></thead>
+              <tbody id="confirm-tbody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn" id="btn-add-row">＋ 行を追加（手入力）</button>
+            <button class="btn" id="btn-reset-model">初期値に戻す</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;justify-content:flex-end;">
+          <button class="btn" id="btn-confirm-back">アップロードに戻る</button>
+          <button class="btn primary large" id="btn-proceed">この内容で分析へ進む</button>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);text-align:right;margin:6px 0 0;">
+          確定すると、CSV/Excel入力と同じ内部形式に変換して診断します。金額未入力・除外・分類不能の行は集計対象外です。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 診断結果 ============ -->
+  <div class="view" id="view-result" hidden>
+
+    <!-- 印刷用表紙 -->
+    <div class="print-only print-cover">
+      <h1>AI財務診断レポート</h1>
+      <div class="cover-meta">
+        <div>診断日：<span id="cover-date"></span></div>
+        <div>対象期間：<span id="cover-period"></span></div>
+        <div>金額単位：<span id="cover-unit"></span></div>
+        <div>データ元：<span id="cover-source"></span></div>
+      </div>
+      <p class="cover-note">本レポートは一般的な財務分析による情報提供を目的とした参考資料です。<br>巻末の免責事項を必ずご確認ください。</p>
+    </div>
+
+    <div class="result-head no-print">
+      <h1 class="view-title" style="margin:0;">診断結果</h1>
+      <span class="meta">データ元：<span id="meta-source"></span>｜対象期間：<span id="meta-period"></span></span>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-back">別のデータを診断</button>
+      <button class="btn primary" id="btn-pdf">PDF出力（印刷）</button>
+    </div>
+    <p class="no-print" style="font-size:11.5px;color:var(--muted);margin:-6px 0 14px;">
+      PDF出力：印刷ダイアログで送信先「PDFとして保存」を選ぶと、表紙・免責付きのレポートPDFが保存できます。
+    </p>
+
+    <div class="stack">
+
+      <div id="alerts"></div>
+
+      <!-- 総合スコア -->
+      <section class="card">
+        <h2><span class="tag">SCORE</span>財務健全度スコア（簡易・参考値）</h2>
+        <div class="score-hero" style="margin-top:12px;">
+          <div class="score-big">
+            <p class="label">総合スコア</p>
+            <div class="num" id="score-num"></div>
+            <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;" id="score-note"></p>
+            <div class="score-caveat">本スコアは公開された配点ルールに基づく<b>簡易・参考値</b>であり、<b>信用評価・格付・融資審査に用いるものではありません。</b></div>
+          </div>
+          <div class="axis-meters" id="axis-meters"></div>
+        </div>
+        <details class="basis" style="margin-top:16px;">
+          <summary>配点ルールと採点根拠を表示（何点満点・どの指標をどう換算したか）</summary>
+          <div class="inner table-scroll">
+            <table class="data">
+              <thead><tr><th>評価軸</th><th>指標</th><th>換算方法</th><th class="num">自社の値</th><th class="num">得点</th></tr></thead>
+              <tbody id="score-basis-body"></tbody>
+            </table>
+            <p style="font-size:11.5px;color:var(--muted);margin:8px 0 0;">
+              目安値の設定にあたっては中小企業庁「令和4年度中小企業実態基本調査」等の公表値を参考にしています。算出不可・評価対象外の指標は配点から除外し、残りの配点合計で100点換算します。
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 主要指標 -->
+      <section class="card">
+        <h2><span class="tag">KPI</span>主要指標</h2>
+        <div class="kpi-grid" style="margin-top:12px;" id="kpi-grid"></div>
+      </section>
+
+      <!-- チャート：PL / BS -->
+      <div class="chart-grid">
+        <section class="card">
+          <h2><span class="tag">PL</span>損益構造</h2>
+          <p class="desc">売上高から各利益段階への流れ（万円）。マイナスの段階は赤で表示。</p>
+          <canvas class="chart" id="pl-canvas"></canvas>
+          <div class="chart-na" id="pl-na" hidden></div>
+          <div class="legend" id="pl-legend"></div>
+        </section>
+        <section class="card">
+          <h2><span class="tag">BS</span>財務体質</h2>
+          <p class="desc">左＝資産、右＝負債・純資産（面積が金額に比例）。</p>
+          <canvas class="chart" id="bs-canvas"></canvas>
+          <div class="chart-na" id="bs-na" hidden></div>
+          <div class="legend" id="bs-legend"></div>
+        </section>
+      </div>
+
+      <!-- チャート：CF / 3期比較 -->
+      <section class="card">
+        <h2><span class="tag">CF</span>資金の流れ</h2>
+        <p class="desc">営業・投資・財務の各キャッシュフローと現金増減（万円）。</p>
+        <canvas class="chart" id="cf-canvas" style="max-width:560px;"></canvas>
+        <div class="chart-na" id="cf-na" hidden></div>
+        <div class="legend" id="cf-legend"></div>
+      </section>
+
+      <section class="card" id="trend-card" hidden>
+        <h2><span class="tag">TREND</span>複数年度比較</h2>
+        <p class="desc">売上高・営業利益・当期純利益（万円）と自己資本比率（％）の年度推移。色は年度（薄い＝過去、濃い＝直近）。</p>
+        <canvas class="chart" id="trend-canvas"></canvas>
+        <div class="legend" id="trend-legend"></div>
+      </section>
+
+      <!-- 5観点コメント -->
+      <section class="card">
+        <h2><span class="tag">ANALYSIS</span>観点別コメント</h2>
+        <p class="desc">計算済みの指標値のみに基づき、ブラウザ内のルールベースで生成しています（外部AIへの送信なし）。</p>
+        <div id="comment-sections"></div>
+        <p style="font-size:13px;background:var(--blue-pale);border-left:3px solid var(--blue);border-radius:4px;padding:10px 14px;margin:14px 0 0;" id="comment-summary"></p>
+      </section>
+
+      <!-- 課題トップ3 -->
+      <section class="card">
+        <h2><span class="tag">ISSUES</span>課題トップ3と改善アクション</h2>
+        <p class="desc">検出された課題を重要度順に最大3件表示します。アクションは記帳・請求/入金管理・原価把握・経費管理などの<b>業務改善に限定</b>しており、資金調達・投資判断には踏み込みません。</p>
+        <div class="stack" style="margin-top:10px;" id="issues"></div>
+      </section>
+
+      <!-- 計算根拠 -->
+      <section class="card">
+        <h2><span class="tag">BASIS</span>計算根拠（全指標）</h2>
+        <p class="desc">最新期の全指標と計算式。算出できなかった指標は理由を表示します（推測による補完は行いません）。</p>
+        <div class="table-scroll">
+          <table class="data" style="margin-top:8px;">
+            <thead><tr><th>指標</th><th>計算式</th><th class="num">値／状態</th></tr></thead>
+            <tbody id="metrics-body"></tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;margin:10px 0 0;"><b>判定不可項目：</b><span id="na-list"></span></p>
+      </section>
+
+      <!-- 使ったデータ／使えなかったデータ -->
+      <section class="card">
+        <h2><span class="tag">DATA</span>使ったデータ／使えなかったデータ</h2>
+        <p class="desc">診断に使用した科目（最新期）と、分類できず集計対象外となった行の明示。</p>
+        <h3 style="font-size:13.5px;margin:12px 0 4px;">使ったデータ（最新期）</h3>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>財務諸表</th><th>科目（分類）</th><th class="num">金額</th><th>由来</th></tr></thead>
+            <tbody id="used-body"></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:13.5px;margin:16px 0 4px;">使えなかったデータ</h3>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>科目</th><th>年度</th><th class="num">金額</th><th>理由</th></tr></thead>
+            <tbody id="unused-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 前提 -->
+      <section class="card premise">
+        <h2><span class="tag">PREMISE</span>診断の前提</h2>
+        <dl>
+          <dt>診断日</dt><dd id="premise-date"></dd>
+          <dt>対象期間</dt><dd id="premise-period"></dd>
+          <dt>入力時の金額単位</dt><dd id="premise-unit"></dd>
+          <dt>データ元</dt><dd id="premise-source"></dd>
+          <dt>スコア基準値</dt><dd>業種共通の目安値（営業利益率10%・自己資本比率50%・総資産回転率1.5回・売上高成長率20%・流動比率200% ほか）。設定にあたり中小企業庁「令和4年度中小企業実態基本調査」を参考。</dd>
+          <dt>業種別の平均比較</dt><dd>本診断は業種共通の目安値によるものです。業種別（製造業・建設業・小売業 等）の平均値との比較は<a href="../../v2/dashboard/index.html" class="no-print-link">既存の財務分析ダッシュボード</a>で行えます。</dd>
+        </dl>
+      </section>
+
+      <!-- 詳細レポートCTA -->
+      <section class="card no-print" style="text-align:center;">
+        <h2 style="justify-content:center;border-bottom:none;padding-bottom:0;">より詳しい分析が必要ですか？</h2>
+        <p class="desc" style="margin-bottom:14px;">専門家による詳細レポート提供は現在準備中です。</p>
+        <button class="btn large" disabled>詳細レポートを申し込む（準備中）</button>
+      </section>
+
+      <!-- おすすめツール（広告枠：診断結果の隣に置くため枠自体に広告ラベルを常時表示） -->
+      <section class="card ad-box no-print">
+        <h2><span class="ad-label">広告</span>おすすめツール</h2>
+        <p class="desc">以下は広告（アフィリエイトプログラム）枠です。診断結果（上記の客観的な分析）とは区別された広告であり、掲載は準備中です。</p>
+        <div class="grid c3" style="margin-top:10px;" id="tools-grid"></div>
+      </section>
+
+      <!-- 免責事項（全文。印刷にも含まれる） -->
+      <section class="card disclaimer">
+        <h2><span class="tag">NOTICE</span>免責事項</h2>
+        <ul>
+          <li>本サービスは、一般的な財務分析の手法に基づく<b>情報提供のみ</b>を目的としています。税務相談・投資助言・融資可否の判断、その他個別の専門的助言を行うものではありません。</li>
+          <li>診断結果・スコア・コメントは、入力（読み取り）されたデータに基づく<b>参考情報</b>です。入力データの誤り・不足により結果が実態と異なる場合があります。</li>
+          <li>財務健全度スコアは公開された配点ルールによる簡易・参考値であり、<b>信用評価・格付・融資審査に用いるものではありません。</b></li>
+          <li>経営・税務・資金に関する最終的な判断は、税理士・公認会計士・金融機関等の<b>専門家にご確認ください。</b></li>
+          <li><b>データの扱い：</b>本サービス（MVP版）では、入力されたデータはすべてブラウザ内で処理され、<b>外部のサーバー・AIサービスへは送信されません。</b>将来、外部AI・OCRサービスを導入する場合は、事前にその旨を明示し、本項の記載を「外部送信される場合がある」旨に差し替えます。</li>
+          <li>スコア基準値の設定にあたっては中小企業庁「令和4年度中小企業実態基本調査」等の公表資料を参考にしています。</li>
+        </ul>
+        <p class="print-only" style="font-size:11px;color:#555;">本レポートはAI財務診断（MVP版）により生成されました。生成方法：ブラウザ内ルールベース（外部AI不使用）。</p>
+      </section>
+
+    </div>
+  </div>
+
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links no-print">
+      <a href="../index.html">トップページ</a>
+      <a href="../../v2/dashboard/index.html">財務分析ダッシュボード（業種別比較）</a>
+    </div>
+    <p class="ad-notice" style="display:inline-block;">広告表記：本サービスには広告（アフィリエイトプログラム）が含まれる場合があります。広告枠には「広告」ラベルを表示しています。</p>
+    <p style="margin:10px 0 0;">AI財務診断（MVP）｜制作：大塚 春｜全処理ブラウザ内・外部送信なし</p>
+  </div>
+</footer>
+
+<!-- Excel読込のみSheetJS（CDN）。データの外部送信はしない -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="../js/accounts.js"></script>
+<script src="../js/parse.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/comments.js"></script>
+<script src="../js/samples.js"></script>
+<script src="../js/readers.js"></script>
+<script src="../js/readcheck.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>

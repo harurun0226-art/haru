@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI財務診断 — 決算書をアップロードするだけで財務状態を見える化（無料・登録不要）</title>
+<meta name="description" content="法人の決算書（CSV/Excel）をアップロードするだけで、AIが財務状態と経営課題を見える化。全処理ブラウザ内で完結し、データは外部に送信されません。無料・登録不要。">
+<link rel="stylesheet" href="css/lp.css">
+</head>
+<body>
+
+<!-- 常時表示バッジ帯 -->
+<div class="topbar">
+  <div class="wrap">
+    <span>✓ 無料</span>
+    <span>✓ 登録不要</span>
+    <span>🔒 データは外部送信されません</span>
+  </div>
+</div>
+
+<!-- ヘッダ -->
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./index.html"><span class="ai">AI</span>財務診断</a>
+    <nav class="gnav">
+      <a href="#pain">こんな方に</a>
+      <a href="#features">できること</a>
+      <a href="#steps">使い方</a>
+      <a href="#faq">よくある質問</a>
+    </nav>
+    <div class="header-ctas">
+      <a class="btn line sm" href="diagnose/index.html?sample=normal">サンプルで試す</a>
+      <a class="btn fill sm" href="diagnose/index.html">今すぐ無料で診断（登録不要）</a>
+    </div>
+  </div>
+</header>
+
+<!-- ① ファーストビュー：左テキスト＋右ビジュアル -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>決算書をアップロードするだけで、<br><span class="em">財務状態と経営課題</span>を見える化</h1>
+      <p class="sub">売上はあるのにお金が残らない原因を、PL・BS・CFから自動で整理します。専門知識がなくても、スコアとグラフで会社の今がわかります。</p>
+      <div><span class="target-note">法人の決算書（損益計算書・貸借対照表）向け</span></div>
+      <div class="cta-area">
+        <a class="btn fill lg" href="diagnose/index.html">無料で診断を始める</a>
+        <a class="btn line lg" href="diagnose/index.html?sample=normal">サンプルで試す</a>
+      </div>
+      <div class="badge-row">
+        <span class="badge">💴 無料</span>
+        <span class="badge">✉ 登録不要</span>
+        <span class="badge">🔒 外部送信なし</span>
+        <span class="badge">📄 PDFレポート出力</span>
+      </div>
+      <p class="ad-note">広告表記：本サービスには広告（アフィリエイトプログラム）が含まれる場合があります。</p>
+    </div>
+
+    <!-- 右ビジュアル：診断結果のミニモック（CSS/インラインSVG内製・外部画像なし） -->
+    <div class="hero-visual reveal">
+      <span class="chip-float c1">🔒 外部送信なし</span>
+      <span class="chip-float c2">⚡ その場で診断</span>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-head"><i></i><i></i><i></i></div>
+        <div class="mock-body">
+          <p class="mock-label">財務健全度スコア（簡易・参考値）</p>
+          <div class="mock-score"><span class="num">98.7</span><span class="den">/100</span></div>
+          <div class="mock-meter"><span>収益性</span><span class="track"><span class="fill" style="width:96%"></span></span><span class="val">24.0</span></div>
+          <div class="mock-meter"><span>安全性</span><span class="track"><span class="fill" style="width:98%"></span></span><span class="val">24.4</span></div>
+          <div class="mock-meter"><span>効率性</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">25.0</span></div>
+          <div class="mock-meter"><span>成長性</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">25.0</span></div>
+
+          <!-- ミニチャート：目盛・軸ラベル・凡例つき（サンプル） -->
+          <div class="mock-chart">
+            <svg viewBox="0 0 340 126" role="img" aria-label="売上高の推移（サンプル）">
+              <defs>
+                <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7fa0f0"/><stop offset="1" stop-color="#2b5ce6"/>
+                </linearGradient>
+              </defs>
+              <!-- 目盛線＋Y軸ラベル -->
+              <line x1="44" y1="10" x2="332" y2="10" stroke="#e5eaf2" stroke-width="1"/>
+              <line x1="44" y1="55" x2="332" y2="55" stroke="#e5eaf2" stroke-width="1"/>
+              <text x="38" y="13" text-anchor="end" font-size="8.5" fill="#98a3b8">15,000万</text>
+              <text x="38" y="58" text-anchor="end" font-size="8.5" fill="#98a3b8">7,500万</text>
+              <text x="38" y="103" text-anchor="end" font-size="8.5" fill="#98a3b8">0</text>
+              <!-- 棒（年度別・サンプル値） -->
+              <rect x="56"  y="66" width="34" height="34" rx="4" fill="url(#mgrad)"/>
+              <rect x="113" y="53" width="34" height="47" rx="4" fill="url(#mgrad)"/>
+              <rect x="171" y="41" width="34" height="59" rx="4" fill="url(#mgrad)"/>
+              <rect x="229" y="24" width="34" height="76" rx="4" fill="url(#mgrad)"/>
+              <rect x="286" y="10" width="34" height="90" rx="4" fill="url(#mgrad)"/>
+              <!-- ベースライン -->
+              <line x1="44" y1="100" x2="332" y2="100" stroke="#c9d4ea" stroke-width="1.5"/>
+              <!-- X軸ラベル（年度） -->
+              <text x="73"  y="115" text-anchor="middle" font-size="8.5" fill="#98a3b8">2022</text>
+              <text x="130" y="115" text-anchor="middle" font-size="8.5" fill="#98a3b8">2023</text>
+              <text x="188" y="115" text-anchor="middle" font-size="8.5" fill="#98a3b8">2024</text>
+              <text x="246" y="115" text-anchor="middle" font-size="8.5" fill="#98a3b8">2025</text>
+              <text x="303" y="115" text-anchor="middle" font-size="8.5" fill="#98a3b8">2026</text>
+            </svg>
+            <div class="mock-legend"><i></i>売上高の推移（サンプル・万円）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② こんな悩みはありませんか -->
+<section class="lp" id="pain">
+  <div class="wrap">
+    <span class="eyebrow reveal">PROBLEM</span>
+    <h2 class="sec reveal">こんなお悩みはありませんか？</h2>
+    <p class="sec-sub reveal">数字が苦手でも大丈夫。決算書のデータから、財務のプロが見るポイントを自動で整理します。</p>
+    <div class="grid c3">
+      <div class="card pain-card reveal">
+        <span class="idx">01</span>
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <h3>数字をじっくり見る時間がない</h3>
+        <p>日々の経営に追われ、決算書を受け取っても細かく分析する余裕がない。要点だけ短時間で把握したい。</p>
+      </div>
+      <div class="card pain-card reveal">
+        <span class="idx">02</span>
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.5 11.5l2-2 1.8 1.6 2.4-2.8"/></svg></div>
+        <h3>どこが問題なのか分からない</h3>
+        <p>売上はあるのにお金が残らない。利益率か、回収サイトか、在庫か——原因の見当がつかない。</p>
+      </div>
+      <div class="card pain-card reveal">
+        <span class="idx">03</span>
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10a2 2 0 0 1-2 2h-7l-4 3.5v-3.5H6a2 2 0 0 1-2-2z"/><path d="M8 10h8M8 13h5"/></svg></div>
+        <h3>専門家に聞く前に現状を整理したい</h3>
+        <p>税理士や金融機関に相談する前に、自社の課題の候補と根拠データを手元にまとめておきたい。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ できること -->
+<section class="lp" id="features">
+  <div class="wrap">
+    <span class="eyebrow reveal">FEATURES</span>
+    <h2 class="sec reveal">AI財務診断ができること</h2>
+    <p class="sec-sub reveal">計算式と配点ルールはすべて公開。判定できない項目は正直に「判定不可」と表示します。</p>
+    <div class="grid c3">
+      <div class="card feature-card reveal">
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9"/><path d="M12 12 7 7"/><circle cx="12" cy="12" r="1.4"/></svg></div>
+        <h3>財務健全度スコア</h3>
+        <p>収益性・安全性・効率性・成長性・資金繰りを採点し、100点満点で総合評価。配点根拠もすべて表示します。</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/><circle cx="3.2" cy="5" r="0.8"/><circle cx="3.2" cy="12" r="0.8"/><circle cx="3.2" cy="19" r="0.8"/></svg></div>
+        <h3>課題トップ3の抽出</h3>
+        <p>どの指標が悪いのかを特定し、重要度順に最大3つの課題を提示。それぞれに根拠となった数値を添えます。</p>
+      </div>
+      <div class="card feature-card reveal">
+        <div class="icon-circle"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20.5H6z"/><path d="M15 3.5v4h4"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/></svg></div>
+        <h3>改善アクションとPDFレポート</h3>
+        <p>記帳・請求管理・原価把握などの業務改善アクションを提案。結果は免責付きのPDFレポートとして保存できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 使い方3ステップ -->
+<section class="lp" id="steps">
+  <div class="wrap">
+    <span class="eyebrow reveal">HOW IT WORKS</span>
+    <h2 class="sec reveal">使い方は、たった3ステップ</h2>
+    <p class="sec-sub reveal">アップロードから診断まで、すべてお使いのブラウザの中だけで完結します。</p>
+    <div class="grid c3 steps-grid">
+      <div class="card step-card reveal">
+        <span class="step-no">1</span>
+        <div class="step-thumb" aria-hidden="true">
+          <svg viewBox="0 0 76 76">
+            <rect x="17" y="9" width="42" height="58" rx="5" fill="#ffffff" stroke="#2b5ce6" stroke-width="2"/>
+            <line x1="24" y1="21" x2="52" y2="21" stroke="#1e3a8a" stroke-width="2.2"/>
+            <line x1="24" y1="30" x2="52" y2="30" stroke="#9db8f2" stroke-width="2"/>
+            <line x1="24" y1="38" x2="52" y2="38" stroke="#9db8f2" stroke-width="2"/>
+            <line x1="24" y1="46" x2="44" y2="46" stroke="#9db8f2" stroke-width="2"/>
+            <rect x="24" y="52" width="13" height="9" rx="2" fill="#dbe7ff" stroke="#2b5ce6" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <h3>決算書データを用意</h3>
+        <p>CSVまたはExcelで、科目・金額（・年度）を用意します。会計ソフトの出力データも利用できます。手元にない場合はサンプルでお試しください。</p>
+      </div>
+      <div class="card step-card reveal">
+        <span class="step-no">2</span>
+        <div class="step-thumb" aria-hidden="true">
+          <svg viewBox="0 0 76 76">
+            <path d="M20 48v10a6 6 0 0 0 6 6h24a6 6 0 0 0 6-6V48" fill="none" stroke="#1e3a8a" stroke-width="2.4"/>
+            <line x1="38" y1="14" x2="38" y2="46" stroke="#2b5ce6" stroke-width="2.8"/>
+            <polyline points="27,25 38,14 49,25" fill="none" stroke="#2b5ce6" stroke-width="2.8"/>
+          </svg>
+        </div>
+        <h3>アップロード</h3>
+        <p>ファイルをドラッグ＆ドロップし、金額単位（円・千円・百万円）を選ぶだけ。データが外部に送信されることはありません。</p>
+      </div>
+      <div class="card step-card reveal">
+        <span class="step-no">3</span>
+        <div class="step-thumb" aria-hidden="true">
+          <svg viewBox="0 0 76 76">
+            <line x1="16" y1="60" x2="62" y2="60" stroke="#1e3a8a" stroke-width="2.4"/>
+            <rect x="21" y="42" width="9" height="18" rx="2.5" fill="#c7d7fb"/>
+            <rect x="34" y="32" width="9" height="28" rx="2.5" fill="#9db8f2"/>
+            <rect x="47" y="22" width="9" height="38" rx="2.5" fill="#2b5ce6"/>
+            <circle cx="57" cy="17" r="9.5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+            <polyline points="52.5,17 56,20.5 61.5,13.5" fill="none" stroke="#1e3a8a" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <h3>診断結果を確認</h3>
+        <p>スコア・グラフ・課題と改善アクションをその場で表示。PDFで保存して、社内共有や専門家への相談にも使えます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 診断結果プレビュー -->
+<section class="lp" id="preview">
+  <div class="wrap">
+    <span class="eyebrow reveal">PREVIEW</span>
+    <h2 class="sec reveal">診断結果のプレビュー</h2>
+    <p class="sec-sub reveal">実際の診断結果画面のイメージです（サンプルデータ「正常な3期分」の例）。</p>
+    <div class="card preview-panel reveal">
+      <p class="p-label">財務健全度スコア（簡易・参考値）</p>
+      <div class="score-line">
+        <span class="score-num">98.7<small>/100</small></span>
+        <span style="font-size:12px;color:var(--sub);">採点対象8指標・配点ルール公開</span>
+      </div>
+      <div class="meters">
+        <div class="m-row"><span class="name">収益性</span><span class="track"><span class="fill" style="width:96%"></span></span><span class="val">24.0/25点</span></div>
+        <div class="m-row"><span class="name">安全性</span><span class="track"><span class="fill" style="width:98%"></span></span><span class="val">24.4/25点</span></div>
+        <div class="m-row"><span class="name">効率性</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">25/25点</span></div>
+        <div class="m-row"><span class="name">成長性</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">25/25点</span></div>
+        <div class="m-row"><span class="name">資金繰り</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">25/25点</span></div>
+      </div>
+      <p class="p-note">※ スコアは簡易・参考値です。信用評価・格付・融資審査に用いるものではありません。</p>
+      <div style="text-align:center;margin-top:22px;">
+        <a class="btn line" href="diagnose/index.html?sample=normal">このサンプルの診断結果を見る →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 対象ユーザー -->
+<section class="lp" id="target">
+  <div class="wrap">
+    <div class="card target-band reveal">
+      <h3>法人の決算書（決算報告書）をお持ちの方向けです</h3>
+      <p>小規模法人の経営者・経理担当の方を想定しています。キャッシュフロー計算書がなくても診断できます（CF分析のみ非表示）。<br>個人事業主（青色申告決算書）は様式が異なるため、現在は対象外です（将来対応を検討中）。</p>
+      <div class="badge-row">
+        <span class="badge">🔒 データはブラウザ内で処理</span>
+        <span class="badge">🧮 計算式・配点をすべて公開</span>
+        <span class="badge">✅ 判定不可は正直に表示</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ よくある不安 -->
+<section class="lp" id="faq">
+  <div class="wrap">
+    <span class="eyebrow reveal">FAQ</span>
+    <h2 class="sec reveal">よくある不安にお答えします</h2>
+    <p class="sec-sub reveal">安心してお使いいただくために、よくいただくご質問をまとめました。</p>
+    <div class="faq-list">
+      <div class="card faq-item reveal">
+        <p class="q">決算データが外部に送られたりしませんか？</p>
+        <p class="a">送られません。本サービス（MVP版）の処理はすべてお使いのブラウザ内で完結し、決算数値・ファイルが外部のサーバーやAIサービスへ送信されることはありません。ページを閉じるとデータは破棄されます。</p>
+      </div>
+      <div class="card faq-item reveal">
+        <p class="q">本当に無料ですか？登録は必要ですか？</p>
+        <p class="a">無料・登録不要です。なお、本サービスには広告（アフィリエイトプログラム）枠が含まれる場合があります。広告には「広告」ラベルを明示しています。</p>
+      </div>
+      <div class="card faq-item reveal">
+        <p class="q">診断結果はどこまで信頼できますか？</p>
+        <p class="a">計算式と配点ルールをすべて画面上に公開し、データが足りない項目は推測せず「判定不可」と表示します。ただし本診断は参考情報であり、最終的な判断は税理士・公認会計士等の専門家にご確認ください。</p>
+      </div>
+      <div class="card faq-item reveal">
+        <p class="q">キャッシュフロー計算書を作っていないのですが使えますか？</p>
+        <p class="a">使えます。CFデータがない場合はCF分析を「データなし」と表示し、代わりに売上債権・在庫・支払いの回転期間から資金効率を分析します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑧ 最終CTA（角丸カードとして浮かせる） -->
+<section class="cta-final">
+  <div class="wrap">
+    <div class="cta-card reveal">
+      <h2>まずはサンプルで、診断結果をご覧ください</h2>
+      <p>アップロードしたデータは外部に送信されません。登録も不要です。</p>
+      <div class="cta-area">
+        <a class="btn fill lg" href="diagnose/index.html">今すぐ無料で診断（登録不要）</a>
+        <a class="btn line lg" href="diagnose/index.html?sample=normal">サンプルで試す</a>
+      </div>
+      <p class="mini">無料 ／ 登録不要 ／ 外部送信なし ／ PDFレポート出力対応</p>
+    </div>
+  </div>
+</section>
+
+<!-- ⑨ フッター -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="links">
+      <a href="diagnose/index.html">財務診断</a>
+      <a href="../v2/dashboard/index.html">財務分析ダッシュボード（業種別比較）</a>
+    </div>
+    <p class="ad-notice">広告表記：本サービスには広告（アフィリエイトプログラム）が含まれる場合があります。広告枠には「広告」ラベルを表示しています。</p>
+    <p class="legal">
+      免責：本サービスは一般的な財務分析による情報提供を目的とし、税務相談・投資助言・融資可否の判断を行うものではありません。
+      診断は入力データに基づく参考情報です。最終的な判断は税理士・公認会計士・金融機関等の専門家にご確認ください。
+      入力データはブラウザ内で処理され、外部には送信されません（免責全文は診断結果ページ・PDFに記載）。
+    </p>
+    <p style="margin:12px 0 0;">AI財務診断（MVP）｜制作：大塚 春</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+// スクロール時の穏やかなフェードイン（外部JSなし・reduced-motionでは即時表示）
+(function () {
+  if (!("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

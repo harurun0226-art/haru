@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>財務分析エンジン検算 — Fable5 §13 テストケース</title>
+<style>
+  body { font-family: "Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+         background: #fafbfc; color: #1c2530; margin: 0; padding: 32px 18px; line-height: 1.7; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 20px; letter-spacing: .05em; }
+  .summary { font-size: 16px; padding: 12px 18px; border-radius: 6px; margin: 14px 0 20px; font-weight: 700; }
+  .summary.ok { background: #e6f4ea; color: #1e6b34; border: 1px solid #b5dfc2; }
+  .summary.ng { background: #fdecea; color: #a12a22; border: 1px solid #f2c3bf; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff;
+          border: 1px solid #dde3ea; }
+  td { padding: 7px 10px; border-bottom: 1px solid #eef1f5; }
+  td.mark { width: 30px; text-align: center; }
+  tr.ng td { background: #fdf2f1; }
+  .detail { color: #8a4a44; font-size: 11.5px; }
+  .note { font-size: 12px; color: #66707c; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>財務分析エンジン 検算ページ（Phase 1）</h1>
+  <p style="font-size:13px;color:#66707c;">Fable5 仕様書 §13・追補B の全テストケースをブラウザ内で実行します。外部送信はありません。</p>
+  <div id="summary" class="summary">実行中…</div>
+  <table><tbody id="results"></tbody></table>
+  <p class="note">期待値の出典：Fable5 追補 B-1「期待計算結果表（2026年度）」／B-2〜B-5 異常系・変種。<br>
+  エンジンを修正した場合は必ず本ページを再実行し、全件PASSを確認してください。</p>
+</div>
+
+<script src="../js/accounts.js"></script>
+<script src="../js/parse.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/comments.js"></script>
+<script src="../js/readers.js"></script>
+<script src="../js/readcheck.js"></script>
+<script src="testcases.js"></script>
+<script>
+"use strict";
+(function () {
+  var out;
+  try {
+    out = HaruTests.run();
+  } catch (e) {
+    document.getElementById("summary").className = "summary ng";
+    document.getElementById("summary").textContent = "TESTS CRASHED: " + e.message;
+    document.title = "TESTS CRASHED";
+    return;
+  }
+  var sum = document.getElementById("summary");
+  var okAll = out.fail === 0;
+  sum.className = "summary " + (okAll ? "ok" : "ng");
+  sum.textContent = (okAll ? "ALL PASS" : "FAIL") + " — " + out.pass + " passed / " + out.fail + " failed（全" + (out.pass + out.fail) + "件）";
+  document.title = (okAll ? "ALLPASS" : "FAILED") + " " + out.pass + "/" + (out.pass + out.fail);
+  document.getElementById("results").innerHTML = out.rows.map(function (r) {
+    return '<tr class="' + (r.ok ? "ok" : "ng") + '"><td class="mark">' + (r.ok ? "✅" : "❌") + "</td><td>" + r.label +
+      (r.detail ? ' <span class="detail">' + r.detail + "</span>" : "") + "</td></tr>";
+  }).join("");
+})();
+</script>
+</body>
+</html>
