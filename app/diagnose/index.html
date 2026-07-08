@@ -9,6 +9,15 @@
 </head>
 <body>
 
+<!-- 常時表示バッジ帯（LPと共通） -->
+<div class="topbar no-print">
+  <div class="wrap">
+    <span>✓ 無料</span>
+    <span>✓ 登録不要</span>
+    <span>🔒 データは外部送信されません</span>
+  </div>
+</div>
+
 <header class="site-header no-print">
   <div class="wrap">
     <a class="brand" href="../index.html"><span class="ai">AI</span>財務診断</a>
@@ -174,7 +183,19 @@
         <div class="score-hero" style="margin-top:12px;">
           <div class="score-big">
             <p class="label">総合スコア</p>
-            <div class="num" id="score-num"></div>
+            <!-- 円形ゲージ：表示済みスコアをSVGに再エンコードするだけ（計算はしない） -->
+            <div class="gauge">
+              <svg viewBox="0 0 130 130" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ggrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#2b5ce6"/><stop offset="1" stop-color="#1e3a8a"/>
+                  </linearGradient>
+                </defs>
+                <circle class="g-track" cx="65" cy="65" r="56"/>
+                <circle class="g-fill" id="gauge-fill" cx="65" cy="65" r="56"/>
+              </svg>
+              <div class="gauge-center"><div class="num" id="score-num"></div></div>
+            </div>
             <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;" id="score-note"></p>
             <div class="score-caveat">本スコアは公開された配点ルールに基づく<b>簡易・参考値</b>であり、<b>信用評価・格付・融資審査に用いるものではありません。</b></div>
           </div>
@@ -252,14 +273,19 @@
       <!-- 計算根拠 -->
       <section class="card">
         <h2><span class="tag">BASIS</span>計算根拠（全指標）</h2>
-        <p class="desc">最新期の全指標と計算式。算出できなかった指標は理由を表示します（推測による補完は行いません）。</p>
-        <div class="table-scroll">
-          <table class="data" style="margin-top:8px;">
-            <thead><tr><th>指標</th><th>計算式</th><th class="num">値／状態</th></tr></thead>
-            <tbody id="metrics-body"></tbody>
-          </table>
-        </div>
-        <p style="font-size:12.5px;margin:10px 0 0;"><b>判定不可項目：</b><span id="na-list"></span></p>
+        <p class="desc">最新期の全指標と計算式。算出できなかった指標は理由を表示します（推測による補完は行いません）。PDF出力時は自動で展開されます。</p>
+        <details class="basis" style="margin-top:10px;">
+          <summary>計算根拠（全26指標の値と計算式）を表示</summary>
+          <div class="inner">
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>指標</th><th>計算式</th><th class="num">値／状態</th></tr></thead>
+                <tbody id="metrics-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <p style="font-size:12.5px;margin:12px 0 0;"><b>判定不可項目：</b><span id="na-list"></span></p>
       </section>
 
       <!-- 使ったデータ／使えなかったデータ -->
@@ -352,5 +378,35 @@
 <script src="../js/readcheck.js"></script>
 <script src="../js/charts.js"></script>
 <script src="../js/app.js"></script>
+<script>
+"use strict";
+// 表示レイヤーのみの補助（計算はしない）：
+// 1) 総合スコアの円形ゲージ — app.jsが描画済みの #score-num の数値をSVGの弧に再エンコード
+// 2) 印刷時に折りたたみ（配点根拠・計算根拠）をすべて展開
+(function () {
+  const CIRC = 2 * Math.PI * 56;   // r=56 の円周（CSSのstroke-dasharrayと一致）
+  const fill = document.getElementById("gauge-fill");
+  const num = document.getElementById("score-num");
+  function updateGauge() {
+    const m = (num.textContent || "").match(/(\d+(?:\.\d+)?)/);
+    const score = m ? Math.max(0, Math.min(parseFloat(m[1]), 100)) : null;
+    fill.style.strokeDashoffset = score === null ? CIRC : CIRC * (1 - score / 100);
+  }
+  new MutationObserver(updateGauge).observe(num, { childList: true, subtree: true });
+  updateGauge();
+
+  let savedOpen = null;
+  window.addEventListener("beforeprint", () => {
+    const all = Array.prototype.slice.call(document.querySelectorAll("details.basis"));
+    savedOpen = all.map(d => { const o = d.open; d.open = true; return o; });
+  });
+  window.addEventListener("afterprint", () => {
+    if (!savedOpen) return;
+    const all = Array.prototype.slice.call(document.querySelectorAll("details.basis"));
+    all.forEach((d, i) => { if (i < savedOpen.length) d.open = savedOpen[i]; });
+    savedOpen = null;
+  });
+})();
+</script>
 </body>
 </html>
